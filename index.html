@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HERCULES PREMIA</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root { --gold: #cc9900; --speed: 0.3s; --dark-blue: #000814; --card-bg: rgba(0, 20, 40, 0.9); --teal: #00ffcc; }
+        
+        body, html { 
+            margin: 0; 
+            padding: 0; 
+            height: 100%; 
+            overflow: hidden; 
+            background: #000; 
+            font-family: 'Segoe UI', sans-serif; 
+            color: white; 
+            box-sizing: border-box;
+        }
+
+        /* SPLASH & DOORS */
+        #splash-screen { position: fixed; inset: 0; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9000; cursor: pointer; }
+        .horse-white { font-size: 100px; color: #ffffff; filter: drop-shadow(0 0 15px rgba(255,255,255,0.8)); }
+        .door-container { position: fixed; inset: 0; display: flex; z-index: 8000; perspective: 2000px; visibility: hidden; background: #000; }
+        .door { width: 50%; height: 100%; background: #0a0a0a; border: 2px solid var(--gold); transition: transform var(--speed) ease-in; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+        .left-door { transform-origin: left; } .right-door { transform-origin: right; }
+        .door-open .left-door { transform: rotateY(-110deg); } .door-open .right-door { transform: rotateY(110deg); }
+        .door-open { pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.3s 0.2s; }
+        .gold-handle { width: 15px; height: 160px; background: linear-gradient(to right, #bf953f, #fcf6ba, #b38728, #fcf6ba,#aa771c); border-radius: 10px; position: absolute; top: 50%; transform: translateY(-50%); }
+
+        /* DASHBOARD */
+        .dashboard { position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.9)), url('https://images.unsplash.com/photo-1556910103-1c02745aae4d?q=80&w=2000&auto=format&fit=crop'); background-size: cover; display: flex; flex-direction: column; align-items: center; z-index: 1; padding-top: 20px; visibility: hidden; box-sizing: border-box; }
+        .scroll-view { width: 95%; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-bottom: 100px; }
+        .menu-card { background: var(--card-bg); border: 1px solid var(--gold); border-left: 6px solid var(--gold); padding: 14px; border-radius: 4px; display: flex; gap: 15px; align-items: center; cursor: pointer; }
+
+        /* STAFF FORM */
+        #staff_entry_page { position: fixed; inset: 0; background: var(--dark-blue); z-index: 10000; display: none; flex-direction: column; align-items: center; padding-top: 10px; gap: 15px; overflow-y: auto; padding-bottom: 40px; box-sizing: border-box; }
+        .photo-circle { width: 130px; height: 130px; border: 3px solid var(--gold); border-radius: 50%; overflow: hidden; background: #000; flex-shrink: 0; }
+        #v_feed, #img_prev { width: 100%; height: 100%; object-fit: cover; }
+        .btn-p { background: var(--gold); border: none; padding: 10px 18px; border-radius: 25px; font-weight: 900; font-size: 11px; cursor: pointer; color: #000; text-transform: uppercase; }
+        
+        /* 4-SIDED ENROLLMENT SQUARE PILLAR DESIGN */
+        .scene { width: 90%; max-width: 310px; height: 120px; perspective: 1200px; margin: 20px auto; box-sizing: border-box; display: flex; justify-content: center; align-items: center; position: relative; }
+        .pillar { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1); }
+        .f { position: absolute; width: 100%; height: 100%; background: linear-gradient(135deg, #001a33, #000814); border: 3px solid var(--gold); border-radius: 15px; display: flex; align-items: center; justify-content: space-between; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: inset 0 0 15px rgba(204,153,0,0.4); text-align: center; padding: 5px 10px; box-sizing: border-box; left: 0; top: 0; }
+        
+        /* GEOMETRY FOR 4 FACES */
+        .f1 { transform: rotateY(0deg) translateZ(140px); }
+        .f2 { transform: rotateY(90deg) translateZ(140px); }
+        .f3 { transform: rotateY(180deg) translateZ(140px); }
+        .f4 { transform: rotateY(270deg) translateZ(140px); }
+        
+        /* 5 FACES DDP PILLAR GEOMETRY */
+        .f_ddp1 { transform: rotateY(0deg) translateZ(105px); } 
+        .f_ddp2 { transform: rotateY(72deg) translateZ(105px); } 
+        .f_ddp3 { transform: rotateY(144deg) translateZ(105px); } 
+        .f_ddp4 { transform: rotateY(216deg) translateZ(105px); } 
+        .f_ddp5 { transform: rotateY(288deg) translateZ(105px); }
+
+        .f-center-content { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; height: 100%; overflow: hidden; }
+        .f-label { font-size: 10px; color: var(--gold); font-weight: bold; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+        .f-val { font-size: 13px; color: #fff; font-weight: bold; text-transform: uppercase; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        input, textarea { background: transparent; border: none; border-bottom: 2px solid var(--gold); color: white; text-align: center; outline: none; width: 80%; font-size: 16px; box-sizing: border-box; }
+        .extra-box { width: 90%; max-width: 320px; background: rgba(0, 26, 51, 0.95); border: 1.5px solid var(--gold); border-radius: 20px; padding: 15px; display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; margin: 0 auto; }
+
+        /* PREMIER REPORT PAGE */
+        #report_page { position: fixed; inset: 0; background: linear-gradient(#000, #000814); z-index: 12000; display: none; flex-direction: column; box-sizing: border-box; }
+        .report-header { background: rgba(0, 26, 51, 0.9); border-bottom: 3px solid var(--gold); padding: 20px 15px; display: flex; justify-content: space-between; align-items: center; }
+        .report-body { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 15px; }
+        
+        /* PREMIUM STAFF CARD */
+        .staff-card-prem { background: linear-gradient(to right, #001f3f, #000); border: 1px solid var(--gold); border-left: 5px solid var(--gold); border-radius: 15px; display: flex; padding: 12px; gap: 15px; align-items: center; position: relative; }
+        .staff-card-prem img { width: 85px; height: 85px; border-radius: 12px; border: 2px solid var(--gold); object-fit: cover; }
+        .staff-details { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+        .staff-details b { color: #fff; font-size: 18px; text-transform: uppercase; }
+        .staff-details .tag { color: var(--gold); font-size: 11px; font-weight: 900; }
+        .staff-details .phone { font-size: 14px; }
+        .staff-details .phone a { color: #00ccff; text-decoration: none; font-weight: bold; }
+        .del-icon { position: absolute; top: 10px; right: 10px; color: #ff4d4d; cursor: pointer; font-size: 18px; }
+
+        /* WHATSAPP TEXTPREVIEW BOX */
+        .whatsapp-preview-box { background: #0b141a; border: 1px solid #25d366; border-radius: 10px; padding: 12px; font-family: monospace, sans-serif; white-space: pre-wrap; color: #e9edef; font-size: 13px; max-height: 200px; overflow-y: auto; text-align: left; margin-top: 10px; }
+
+        /* PREMIUM BUTTERFLY OVERLAY F&B DESIGN */
+        .butterfly-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 11000; display: none; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; }
+        .b-list { width: 90%; max-height: 65vh; overflow-y: auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 10px; box-sizing: border-box; }
+        .b-item-wrapper { display: flex; background: linear-gradient(135deg, #001a33 0%, #000814 100%); border: 1px solid rgba(204, 153, 0, 0.5); border-left: 4px solid var(--gold); padding: 10px 15px; border-radius: 6px; align-items: center; justify-content: space-between; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        .b-item { color: #fff; font-weight: bold; font-size: 13px; text-align: left; cursor: pointer; flex: 1; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; }
+        .b-item i { color: var(--teal); font-size: 10px; }
+        .b-del-btn { color: #ff4d4d; cursor: pointer; font-size: 14px; background: transparent; border: none; padding: 5px; outline: none; }
+
+        @media (max-width: 600px) {
+            .b-list { grid-template-columns: 1fr; max-height: 60vh; }
+        }
+
+        /* DDP INTERFACE STYLES WITH FIXED MOBILE VIEWPORT RENDER ENGINE */
+        #ddp_page { 
+            position: fixed; 
+            inset: 0; 
+            background: linear-gradient(rgba(0,0,0,0.9), rgba(0,8,20,0.95)), url('https://images.unsplash.com/photo-1556910103-1c02745aae4d?q=80&w=2000'); 
+            background-size: cover; 
+            background-position: center;
+            z-index: 15000; 
+            display: none; 
+            flex-direction: column; 
+            align-items: center; 
+            overflow-y: auto; 
+            -webkit-overflow-scrolling: touch;
+            box-sizing: border-box; 
+            border: 8px solid #bf953f;
+            border-image: linear-gradient(to bottom, #bf953f, #fcf6ba, #b38728, #fcf6ba, #aa771c) 8;
+        }
+        
+        .ddp-content-wrapper { 
+            width: 100%; 
+            max-width: 350px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            box-sizing: border-box; 
+            padding: 15px 10px 60px 10px; 
+        }
+
+        .ddp-control-box { width: 100%; background: rgba(0, 20, 40, 0.95); border: 2px solid var(--gold); border-radius: 15px; padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 4px 15px rgba(204,153,0,0.3); margin-bottom: 12px; box-sizing: border-box; }
+        .ddp-search-bar { width: 100%; padding: 10px; background: rgba(0,0,0,0.6); border: 1px solid var(--gold); border-radius: 8px; color: white; text-align: center; outline: none; margin-bottom: 10px; box-sizing: border-box; font-size: 14px; }
+        
+        .ddp-summary-header { width: 100%; background: rgba(0, 30, 60, 0.95); border: 1.5px solid var(--gold); border-radius: 12px; padding: 12px; display: none; align-items: center; justify-content: space-between; margin: 8px 0; box-shadow: 0 0 15px rgba(204, 153, 0, 0.4); box-sizing: border-box; }
+        .super-summary-header { width: 100%; background: rgba(0, 40, 30, 0.95); border: 1.5px solid var(--teal); border-radius: 12px; padding: 12px; display: none; flex-direction: column; gap: 6px; margin: 8px 0; box-shadow: 0 0 15px rgba(0, 255, 204, 0.3); box-sizing: border-box; }
+
+        .super-item { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.5); padding: 6px 10px; border-radius: 6px; border-left: 3px solid var(--teal); font-size: 13px; color: #fff; margin-bottom: 4px; }
+        .super-del-btn { color: #ff4d4d; cursor: pointer; font-size: 14px; border: none; background: transparent; outline: none; }
+
+        /* MULTI-STAFF MAPPING AREA IN DDP */
+        .section-mapping-container { width: 100%; background: rgba(0, 10, 25, 0.9); border: 1px solid var(--gold); border-radius: 12px; padding: 10px; margin-top: 10px; box-sizing: border-box; text-align: left; }
+        .mapped-row { background: rgba(255,255,255,0.05); padding: 6px 10px; border-radius: 6px; border-left: 3px solid var(--gold); font-size: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+
+        /* MODAL WINDOW OVERLAYS */
+        .face-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 20000; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; }
+        .modal-content-box { width: 90%; max-width: 340px; background: #001220; border: 2px solid var(--gold); border-radius: 15px; padding: 20px; display: flex; flex-direction: column; max-height: 85vh; box-shadow: 0 0 25px rgba(204,153,0,0.5); box-sizing: border-box; }
+        .modal-hdr { font-size: 18px; color: var(--gold); font-weight: bold; text-align: center; margin-bottom: 15px; text-transform: uppercase; border-bottom: 1px solid rgba(204,153,0,0.3); padding-bottom: 8px; }
+        .modal-item-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px; padding-right: 5px; }
+        .modal-row-item { background: rgba(255,255,255,0.05); border: 1px solid rgba(204,153,0,0.2); border-radius: 8px; padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .modal-row-item.selected-active { background: rgba(204, 153, 0, 0.2) !important; border: 1px solid var(--gold) !important; }
+        .modal-row-text { color: #fff; font-weight: bold; font-size: 14px; text-transform: uppercase; flex: 1; }
+        .modal-row-del { color: #ff4d4d; font-size: 16px; padding: 2px 8px; cursor: pointer; }
+        .modal-add-form { display: flex; gap: 8px; margin-top: 5px; }
+        .modal-input { flex: 1; background: rgba(0,0,0,0.5); border: 1px solid var(--gold); border-radius: 6px; color: white; padding: 8px; font-size: 14px; text-transform: uppercase; }
+        .modal-add-btn { background: var(--gold); color: #000; border: none; font-weight: bold; padding: 8px 15px; border-radius: 6px; cursor: pointer; }
+        .modal-close-btn { background: transparent; border: 1px solid #777; color: #aaa; font-weight: bold; padding: 10px; border-radius: 6px; margin-top: 5px; width: 100%; cursor: pointer; text-transform: uppercase; }
+        
+        /* TIME PICKER COMPONENT */
+        .time-selector-grid { display: flex; flex-direction: column; gap: 12px; margin-bottom: 15px; }
+        .time-block { background: rgba(255,255,255,0.03); border: 1px dashed var(--gold); padding: 10px; border-radius: 8px; }
+        .time-block-label { font-size: 12px; color: var(--gold); font-weight: bold; margin-bottom: 6px; text-transform: uppercase; }
+        .time-inputs { display: flex; gap: 5px; align-items: center; }
+        .time-num-in { width: 50px; background: #000; border: 1px solid var(--gold); color: #fff; text-align: center; padding: 5px; border-radius: 4px; font-size: 14px; }
+        .ampm-btn { background: rgba(255,255,255,0.1); border: 1px solid var(--gold); color: #fff; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .ampm-btn.active { background: var(--gold); color: #000; }
+
+        /* PILLAR NAVIGATION ARROWS */
+        .p-arrow { color: var(--gold); font-size: 18px; cursor: pointer; padding: 8px 4px; transition: transform 0.2s; z-index: 10; }
+        .p-arrow:active { transform: scale(0.85); }
+        .enroll-arrow-btn { color: var(--gold); font-size: 20px; cursor: pointer; vertical-align: middle; }
+
+        .style-panel { display: flex; gap: 5px; align-items: center; justify-content: center; flex-wrap: wrap; padding: 4px 0; }
+        .style-btn { background: transparent; border: 1px solid var(--gold); color: #fff; padding: 4px 8px; font-size: 11px; border-radius: 4px; cursor: pointer; }
+        .style-btn:hover { background: var(--gold); color: #000; }
+
+        /* DDP HISTORY OVERLAY PAGE */
+        #ddp_history_page { position: fixed; inset: 0; background: linear-gradient(#000, #000814); z-index: 16000; display: none; flex-direction: column; box-sizing: border-box; }
+        .history-card-wrapper { background: rgba(0, 20, 40, 0.8); border: 1px solid var(--gold); border-radius: 12px; padding: 15px; margin-bottom: 15px; position: relative; }
+        .history-del-btn { position: absolute; top: 12px; right: 12px; color: #ff4d4d; cursor: pointer; font-size: 18px; }
+
+        /* HEADER CUSTOMIZATION OPTIONS */
+        .heading-row-layout { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
+        .gear-btn { background: transparent; border: none; color: var(--gold); font-size: 18px; cursor: pointer; padding: 5px; }
+
+        /* DYNAMIC THEMED IMAGE GENERATION LAYER */
+        .premium-image-output-card {
+            width: 100%;
+            max-width: 450px;
+            border-radius: 15px;
+            padding: 25px;
+            box-sizing: border-box;
+            box-shadow: 0 6px 25px rgba(0,0,0,0.6);
+            margin: 15px auto;
+            background-size: cover;
+            background-position: center;
+        }
+        .day-theme-card {
+            background-image: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.35)), url('https://images.unsplash.com/photo-1502082553048-f009c37129b9?q=80&w=1000&auto=format&fit=crop');
+        }
+        .night-theme-card {
+            background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.55)), url('https://images.unsplash.com/photo-1506318137071-a8e063b4bec0?q=80&w=1000&auto=format&fit=crop');
+        }
+    </style>
+</head>
+<body>
+
+    <div id="splash-screen" onclick="showDoorsOnly()">
+        <i class="fa-solid fa-horse horse-white"></i>
+        <div style="color:#fff; margin-top:20px; letter-spacing:6px; font-weight:900;">HERCULES</div>
+    </div>
+
+    <div class="door-container" id="doorUI">
+        <div class="door left-door"><div class="gold-handle"></div><div style="color:var(--gold); font-weight:900;">WELCOME</div></div>
+        <div class="door right-door" onclick="openDoor()">
+            <div class="gold-handle"></div>
+            <div style="color:var(--gold); font-size:10px;">Double Tap To Open</div>
+        </div>
+    </div>
+
+    <div class="dashboard" id="mainDashboard">
+        <h2 style="color: var(--gold); letter-spacing: 2px;">HERCULES</h2>
+        <div class="scroll-view" id="menu_list"></div>
+    </div>
+
+    <div id="staff_entry_page">
+        <div style="color:var(--gold); font-weight:900; letter-spacing: 2px;">STAFF ENROLLMENT</div>
+        <div class="photo-circle"><video id="v_feed" autoplay playsinline muted></video><img id="img_prev" style="display:none;"></div>
+        <div style="display:flex; gap:10px;">
+            <button class="btn-p" onclick="switchCam()">CAM</button>
+            <button class="btn-p" id="cap_trigger" onclick="cap()">CAPTURE</button>
+            <button class="btn-p" onclick="document.getElementById('f_up').click()">UPLOAD</button>
+            <input type="file" id="f_up" hidden accept="image/*" onchange="up(event)">
+        </div>
+        <div class="scene">
+            <div class="pillar" id="p_element">
+                <div class="f f1">
+                    <div style="width:100%; display:flex; align-items:center; justify-content:space-between;">
+                        <input id="n_in" placeholder="STAFF NAME" oninput="genID()">
+                        <i class="fa-solid fa-circle-arrow-right enroll-arrow-btn" onclick="rot(90)"></i>
+                    </div>
+                </div>
+                <div class="f f2">
+                    <div style="width:100%; display:flex; align-items:center; justify-content:space-between;">
+                        <input id="i_in" readonly placeholder="AUTO ID">
+                        <i class="fa-solid fa-circle-arrow-right enroll-arrow-btn" onclick="rot(180)"></i>
+                    </div>
+                </div>
+                <div class="f f3">
+                    <div style="width:100%; display:flex; align-items:center; justify-content:space-between;">
+                        <input id="p_in" placeholder="PHONE">
+                        <i class="fa-solid fa-circle-arrow-right enroll-arrow-btn" onclick="rot(270)"></i>
+                    </div>
+                </div>
+                <div class="f f4" id="desig_display_box">
+                    <i class="fa-solid fa-circle-arrow-left enroll-arrow-btn" onclick="rot(180)"></i>
+                    <span id="desig_display" style="vertical-align: middle;">SELECT DESIGNATION</span>
+                    <i class="fa-solid fa-square-plus" style="color:var(--gold); font-size:20px; cursor:pointer; vertical-align:middle;" onclick="openDesig()"></i>
+                    <i class="fa-solid fa-circle-arrow-right enroll-arrow-btn" onclick="rot(0)"></i>
+                </div>
+            </div>
+        </div>
+        <div class="extra-box">
+            <textarea id="addr_in" placeholder="ADDRESS DETAILS..."></textarea>
+            <div style="display:flex; justify-content:space-around; font-size:11px; color:var(--gold); font-weight:bold;">
+                <label><input type="radio" name="lang" value="MAL" checked> MAL</label>
+                <label><input type="radio" name="lang" value="TAM"> TAM</label>
+                <label><input type="radio" name="lang" value="ENG"> ENG</label>
+                <label><input type="radio" name="lang" value="HIN"> HIN</label>
+            </div>
+            <button id="saveBtn" class="btn-p" style="width:100%; font-size:14px; height: 45px;" onclick="saveData()">SAVE & VIEW REPORT</button>
+            <button class="btn-p" style="width:100%; background:transparent; border:1px solid var(--gold); color:var(--gold);" onclick="loadReport()">OPEN STAFF REPORT</button>
+            <button class="btn-p" style="width:100%; background:transparent; color:#777;" onclick="closeStaffForm()">BACK TO HOME</button>
+        </div>
+    </div>
+
+    <div id="report_page">
+        <div class="report-header">
+            <i class="fa fa-arrow-left" style="color:var(--gold); font-size: 25px; cursor: pointer;" onclick="closeReport()"></i>
+            <div><b style="color:var(--gold); font-size: 20px;">HERCULES MASTER</b><br><small id="count_txt" style="color:#fff;">Records: 0</small></div>
+            <i class="fa fa-circle-xmark" style="color:#ff4d4d; font-size: 30px;" onclick="closeReport()"></i>
+        </div>
+        
+        <div id="report_search_bar_area" style="padding: 12px 15px; background: rgba(0, 20, 40, 0.6); border-bottom: 1px solid rgba(204, 153, 0, 0.3); text-align: center;">
+            <input type="text" id="staffReportSearch" onkeyup="filterStaffReport()" placeholder="TYPE STAFF NAME TO SEARCH..." 
+            style="width: 90%; max-width: 400px; padding: 10px 18px; font-size: 15px; border: 1.5px solid var(--gold); border-radius: 20px; background-color: #000814; color: white; outline: none; text-align: center;">
+        </div>
+
+        <div class="report-body" id="report_container"></div>
+    </div>
+
+    <div class="butterfly-overlay" id="b_overlay">
+        <div style="color:var(--gold); font-weight:900; margin-bottom:15px; letter-spacing: 1px;">F&B OPERATIONAL HIERARCHY</div>
+        <div class="b-list" id="b_container"></div>
+        <div style="margin-top:20px; display:flex; gap:10px;">
+            <button class="btn-p" style="background:#00cc66; color:#fff;" onclick="addH()">+ ADD</button>
+            <button class="btn-p" onclick="closeDesig()">CLOSE</button>
+        </div>
+    </div>
+
+    <div id="ddp_page">
+        <div class="ddp-content-wrapper">
+            <div style="text-align: center; margin-bottom: 10px;">
+                <b style="color:var(--gold); font-size: 24px; letter-spacing: 2px;">HERCULES MASTER</b><br>
+                <small style="color:#fff; font-weight: bold; letter-spacing: 1px;">DDP - Duty Dispatch Portal</small>
+            </div>
+
+            <div id="ddp_live_summary" class="ddp-summary-header">
+                <div style="display:flex; flex-direction:column; gap:2px; text-align: left;">
+                    <span id="sum_title" style="color:var(--gold); font-weight:bold; font-size:13px;">STEWARD DUTY SCHEDULE</span>
+                    <span id="sum_date_details" style="font-size:11px; color:#fff;">00/00/0000 | DAY</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span id="sum_shift_badge" style="font-size:12px; font-weight:bold;"></span>
+                    <i class="fa-solid fa-circle-plus" style="color:var(--gold); font-size:22px; cursor:pointer;" onclick="showControlBox()"></i>
+                </div>
+            </div>
+
+            <div class="ddp-control-box" id="ddp_input_box">
+                <div class="heading-row-layout">
+                    <input type="text" id="ddp_custom_title" class="custom-title-input" value="STEWARD DUTY SCHEDULE" style="width: 80%;" readonly>
+                    <button class="gear-btn" onclick="openHeadingManagerModal()"><i class="fa-solid fa-gear"></i></button>
+                </div>
+                
+                <div class="style-panel">
+                    <button class="style-btn" onclick="changeDDPStyle('B')"><b>B</b></button>
+                    <button class="style-btn" onclick="changeDDPStyle('I')"><i>I</i></button>
+                    <span style="font-size:10px; color:var(--gold);">SIZE:</span>
+                    <input type="number" id="font_size_num" value="16" min="1" max="100" style="width:40px; background:#000; border:1px solid var(--gold); color:#fff; font-size:11px; text-align:center;" oninput="changeDDPStyle('S_MANUAL')">
+                    <button class="style-btn" onclick="changeDDPStyle('F')">FONT</button>
+                </div>
+
+                <div style="display: flex; gap: 5px; align-items: center; justify-content: center; margin-top: 5px; background:rgba(0,0,0,0.3); padding:5px; border-radius:8px;">
+                    <input type="text" id="date_dd" class="manual-date-input" placeholder="DD" maxlength="2" style="width: 40px;" oninput="calculateManualDate()">
+                    <span style="color:var(--gold);">/</span>
+                    <input type="text" id="date_mm" class="manual-date-input" placeholder="MM" maxlength="2" style="width: 40px;" oninput="calculateManualDate()">
+                    <span style="color:var(--gold);">/</span>
+                    <input type="text" id="date_yyyy" class="manual-date-input" placeholder="YYYY" maxlength="4" value="2026" style="width: 60px;" oninput="calculateManualDate()">
+                </div>
+                
+                <div id="ddp_day_display" style="color: #ffcc00; font-weight: bold; font-size:13px; text-align:center; letter-spacing:1px; min-height: 18px;">ENTER DATE</div>
+
+                <div style="display: flex; flex-direction: column; gap: 6px; background: rgba(0,0,0,0.2); padding: 8px; border-radius: 8px; border: 1px solid rgba(204,153,0,0.2);">
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <span style="font-size:11px; color:var(--gold); font-weight:bold;">SHIFT SELECT:</span>
+                        <select id="shift_select" style="background:#000; color:#fff; border:1px solid var(--gold); font-size:12px; border-radius:4px; padding:2px;" onchange="updateShiftIcon()">
+                            <option value="NIGHT">NIGHT DUTY</option>
+                            <option value="DAY">DAY DUTY</option>
+                            <option value="CUSTOM">CUSTOM DUTY</option>
+                        </select>
+                    </div>
+                    <input type="text" id="custom_duty_text" placeholder="TYPE CUSTOM DUTY NAME HERE..." style="display:none; font-size:12px; width:95%; border-bottom:1px solid var(--gold); margin-top:3px; text-transform: uppercase;" oninput="updateShiftIcon()">
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 8px; color: #fff; font-weight: bold; font-size: 13px; margin-top: 4px;" id="shift_status_display">
+                        <i class="fa-solid fa-moon" style="color:#ffcc00;"></i> NIGHT DUTY
+                    </div>
+                </div>
+                <button class="btn-p" style="width:100%; font-size:12px; padding:8px; margin-top:5px; background: linear-gradient(to right, #cc9900, #ffcc00); color:#000;" onclick="saveAndHideControlBox()">SAVE SHIFT DETAILS</button>
+            </div>
+
+            <div id="super_live_summary" class="super-summary-header">
+                <div style="display:flex; justify-content:space-between; align-items:center; width:100%; border-bottom:1px dashed rgba(0,255,204,0.3); padding-bottom:4px;">
+                    <span style="color:var(--teal); font-weight:bold; font-size:13px; letter-spacing:1px;" id="sum_super_title">SUPERVISOR DUTY</span>
+                    <i class="fa-solid fa-circle-plus" style="color:var(--teal); font-size:22px; cursor:pointer;" onclick="showSuperBox()"></i>
+                </div>
+                <div id="super_summary_list" style="display:flex; flex-direction:column; gap:4px; padding-top:4px; text-align: left; width: 100%;"></div>
+            </div>
+
+            <div class="ddp-control-box" id="super_input_box" style="border-color:var(--teal); background: rgba(0, 30, 50, 0.95);">
+                <input type="text" id="super_box_title" class="custom-title-input" value="SUPERVISOR DUTY" style="color:var(--teal); border-bottom: 1px solid var(--teal); margin-bottom: 5px; width: 95%;">
+                
+                <div class="style-panel" style="margin-bottom: 5px;">
+                    <button class="style-btn" style="border-color:var(--teal); color:var(--teal);" onclick="changeSuperStyle('B')"><b>B</b></button>
+                    <button class="style-btn" style="border-color:var(--teal); color:var(--teal);" onclick="changeSuperStyle('I')"><i>I</i></button>
+                    <span style="font-size:10px; color:var(--teal);">SIZE:</span>
+                    <input type="number" id="super_font_size" value="16" min="1" max="100" style="width:40px; background:#000; border:1px solid var(--teal); color:#fff; font-size:11px; text-align:center;" oninput="changeSuperStyle('S_MANUAL')">
+                    <button class="style-btn" style="border-color:var(--teal); color:var(--teal);" onclick="changeSuperStyle('F')">FONT</button>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:8px; background:rgba(0,0,0,0.5); padding:10px; border-radius:8px; border: 1px solid rgba(0,255,204,0.2);">
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <select id="super_gender" style="background:#000; color:var(--teal); border:1px solid var(--teal); border-radius:4px; padding:5px; font-size:12px; outline:none;">
+                            <option value="MALE">👨‍💼 MALE</option>
+                            <option value="FEMALE">👩‍💼 FEMALE</option>
+                        </select>
+                        <input type="text" id="super_name_input" placeholder="ENTER SUPERVISOR NAME" style="border-bottom: 2px solid var(--teal); font-size:14px; text-align:left; width:100%; text-transform:uppercase; background:transparent; color:#fff;">
+                    </div>
+
+                    <div style="display:flex; align-items:center; gap:8px; margin-top:5px;">
+                        <span style="font-size:11px; color:var(--teal); font-weight:bold; white-space:nowrap;">DUTY TIME:</span>
+                        <input type="text" id="super_time_input" placeholder="EG: 09:00 AM - 05:00 PM" style="border-bottom: 2px solid var(--teal); font-size:13px; text-transform:uppercase; text-align:left; width:100%; background:transparent; color:#fff;">
+                    </div>
+
+                    <button class="btn-p" style="background:var(--teal); color:#000; font-size:12px; font-weight:bold; padding:8px; margin-top:5px; width:100%; border-radius:4px;" onclick="addSupervisorToList()">+ ADD SUPERVISOR</button>
+                </div>
+
+                <div style="font-size:11px; color:var(--teal); font-weight:bold; margin-top:4px;">ADDED LIST:</div>
+                <div id="super_internal_list" style="display:flex; flex-direction:column; gap:4px; max-height:100px; overflow-y:auto; background:rgba(0,0,0,0.4); padding:6px; border-radius:6px; border: 1px solid rgba(0,255,204,0.1);"></div>
+
+                <button class="btn-p" style="width:100%; font-size:12px; padding:9px; margin-top:5px; background: linear-gradient(to right, #00ffcc, #00cc99); color:#000; font-weight:bold;" onclick="saveAndHideSuperBox()">SAVE SUPERVISOR DUTY</button>
+            </div>
+
+            <div style="color:var(--gold); font-size: 11px; font-weight: bold; margin-top:10px; letter-spacing:1px; text-transform:uppercase;">Interactive 3D Dispatch Pillar</div>
+            <div class="scene">
+                <div class="pillar" id="ddp_5f_pillar">
+                    
+                    <div class="f f_ddp1">
+                        <i class="fa-solid fa-circle-left p-arrow" onclick="rotatePillarManual(-1)"></i>
+                        <div class="f-center-content" onclick="openFaceModal(0)">
+                            <span class="f-label">1. Section Duty</span>
+                            <span class="f-val" id="disp_f1">SELECT SECTION</span>
+                        </div>
+                        <i class="fa-solid fa-circle-right p-arrow" onclick="rotatePillarManual(1)"></i>
+                    </div>
+                    
+                    <div class="f f_ddp2">
+                        <i class="fa-solid fa-circle-left p-arrow" onclick="rotatePillarManual(-1)"></i>
+                        <div class="f-center-content" onclick="openFaceModal(1)">
+                            <span class="f-label">2. Staff Name</span>
+                            <span class="f-val" id="disp_f2">SELECT NAME</span>
+                        </div>
+                        <i class="fa-solid fa-circle-right p-arrow" onclick="rotatePillarManual(1)"></i>
+                    </div>
+                    
+                    <div class="f f_ddp3">
+                        <i class="fa-solid fa-circle-left p-arrow" onclick="rotatePillarManual(-1)"></i>
+                        <div class="f-center-content" onclick="openFaceModal(2)">
+                            <span class="f-label">3. Duties</span>
+                            <span class="f-val" id="disp_f3">SELECT DUTY</span>
+                        </div>
+                        <i class="fa-solid fa-circle-right p-arrow" onclick="rotatePillarManual(1)"></i>
+                    </div>
+                    
+                    <div class="f f_ddp4">
+                        <i class="fa-solid fa-circle-left p-arrow" onclick="rotatePillarManual(-1)"></i>
+                        <div class="f-center-content" onclick="openFaceModal(3)">
+                            <span class="f-label">4. Time Slot</span>
+                            <span class="f-val" id="disp_f4">SELECT TIME</span>
+                        </div>
+                        <i class="fa-solid fa-circle-right p-arrow" onclick="rotatePillarManual(1)"></i>
+                    </div>
+                    
+                    <div class="f f_ddp5">
+                        <i class="fa-solid fa-circle-left p-arrow" onclick="rotatePillarManual(-1)"></i>
+                        <div class="f-center-content" onclick="openFaceModal(4)">
+                            <span class="f-label">5. Subtitle</span>
+                            <span class="f-val" id="disp_f5">SELECT SUBTITLE</span>
+                        </div>
+                        <i class="fa-solid fa-circle-right p-arrow" onclick="rotatePillarManual(1)"></i>
+                    </div>
+
+                </div>
+            </div>
+
+            <button class="btn-p" style="width:100%; height: 38px; font-size: 11px; background: #0056b3; color: #fff; margin-top: 15px; border-radius: 6px;" onclick="addCurrentMappingRow()">
+                <i class="fa fa-plus"></i> MAP THIS STAFF TO SELECTED SECTION
+            </button>
+
+            <div class="section-mapping-container" id="mapping_preview_area" style="display:none;">
+                <div style="font-size:11px; color:var(--gold); font-weight:bold; border-bottom:1px solid rgba(204, 153, 0, 0.3); padding-bottom:4px; margin-bottom:6px;" id="preview_section_title">
+                    SECTION: NOT SELECTED
+                </div>
+                <div id="mapping_rows_list"></div>
+            </div>
+
+            <button class="btn-p" style="width:280px; height: 46px; font-size: 14px; background: linear-gradient(135deg, #cc9900, #ffcc00); color: #000; box-shadow: 0 4px 10px rgba(204,153,0,0.4); margin-top: 20px;" onclick="submitPillarLog()">
+                <i class="fa fa-cloud-arrow-up"></i> ASSIGN & SAVE WORK ENTRY
+            </button>
+
+            <button class="btn-p" style="width:280px; height: 40px; font-size: 12px; background: transparent; border: 1px solid var(--teal); color: var(--teal); margin-top: 10px;" onclick="openDDPHistoryPage()">
+                <i class="fa-solid fa-folder-open"></i> VIEW SAVED DUTY CHARTS
+            </button>
+
+            <button class="btn-p" style="margin-top: 10px; background:transparent; border:1px solid #777; color:#777; width:250px;" onclick="closeDDP()">BACK TO HOME</button>
+        </div>
+    </div>
+
+    <div class="face-modal" id="modal_heading_manager">
+        <div class="modal-content-box">
+            <div class="modal-hdr">Manage Duty Headings</div>
+            <div class="modal-item-list" id="heading_options_list"></div>
+            <div class="modal-add-form">
+                <input type="text" id="add_heading_input" class="modal-input" placeholder="Create Heading...">
+                <button class="modal-add-btn" onclick="addNewCustomHeadingTitle()">ADD</button>
+            </div>
+            <button class="modal-close-btn" onclick="closeHeadingManagerModal()">Close</button>
+        </div>
+    </div>
+
+    <div id="ddp_history_page">
+        <div class="report-header">
+            <i class="fa fa-arrow-left" style="color:var(--gold); font-size: 25px; cursor: pointer;" onclick="closeDDPHistoryPage()"></i>
+            <div><b style="color:var(--gold); font-size: 18px;">SAVED DUTY LOGS</b><br><small id="history_count_txt" style="color:#fff;">Total Lists: 0</small></div>
+            <i class="fa fa-circle-xmark" style="color:#ff4d4d; font-size: 30px;" onclick="closeDDPHistoryPage()"></i>
+        </div>
+        <div class="report-body" id="history_list_container"></div>
+    </div>
+
+    <div class="face-modal" id="modal_face_0">
+        <div class="modal-content-box">
+            <div class="modal-hdr">Select Section Duty</div>
+            <input type="text" id="search_face_0" class="ddp-search-bar" placeholder="Search sections..." oninput="filterModalItems(0)">
+            <div class="modal-item-list" id="list_face_0"></div>
+            <div class="modal-add-form">
+                <input type="text" id="add_input_0" class="modal-input" placeholder="Create Section...">
+                <button class="modal-add-btn" onclick="addNewItemToModal(0)">ADD</button>
+            </div>
+            <button class="modal-close-btn" onclick="closeModal(0)">Close</button>
+        </div>
+    </div>
+
+    <div class="face-modal" id="modal_face_1">
+        <div class="modal-content-box">
+            <div class="modal-hdr">Select Staff Name</div>
+            <input type="text" id="search_face_1" class="ddp-search-bar" placeholder="Search staff name..." oninput="filterModalItems(1)">
+            <div class="modal-item-list" id="list_face_1"></div>
+            <button class="modal-close-btn" onclick="closeModal(1)">Close</button>
+        </div>
+    </div>
+
+    <div class="face-modal" id="modal_face_2">
+        <div class="modal-content-box">
+            <div class="modal-hdr">Select Work Duty</div>
+            <input type="text" id="search_face_2" class="ddp-search-bar" placeholder="Search duties..." oninput="filterModalItems(2)">
+            <div class="modal-item-list" id="list_face_2"></div>
+            <div class="modal-add-form">
+                <input type="text" id="add_input_2" class="modal-input" placeholder="Create Duty...">
+                <button class="modal-add-btn" onclick="addNewItemToModal(2)">ADD</button>
+            </div>
+            <button class="modal-close-btn" onclick="closeModal(2)">Close</button>
+        </div>
+    </div>
+
+    <div class="face-modal" id="modal_face_3">
+        <div class="modal-content-box">
+            <div class="modal-hdr">Configure Time Slot</div>
+            <div class="time-selector-grid">
+                <div class="time-block">
+                    <div class="time-block-label">From Time</div>
+                    <div class="time-inputs">
+                        <input type="number" id="t_from_h" class="time-num-in" min="1" max="12" value="09">:
+                        <input type="number" id="t_from_m" class="time-num-in" min="0" max="59" value="00" placeholder="00">
+                        <button id="btn_from_ampm" class="ampm-btn active" onclick="toggleAMPM('from')">AM</button>
+                    </div>
+                </div>
+                <div class="time-block">
+                    <div class="time-block-label">To Time</div>
+                    <div class="time-inputs">
+                        <input type="number" id="t_to_h" class="time-num-in" min="1" max="12" value="05">:
+                        <input type="number" id="t_to_m" class="time-num-in" min="0" max="59" value="00" placeholder="00">
+                        <button id="btn_to_ampm" class="ampm-btn" onclick="toggleAMPM('to')">PM</button>
+                    </div>
+                </div>
+                <div class="time-block">
+                    <div class="time-block-label">Break Time Info</div>
+                    <input type="text" id="t_break" class="modal-input" style="width:100%; text-align:left;" placeholder="e.g., 01:00 PM - 01:30 PM Break">
+                </div>
+            </div>
+            <button class="modal-add-btn" style="width:100%; padding:12px;" onclick="saveSelectedTime()">CONFIRM TIME ENTRY</button>
+            <button class="modal-close-btn" onclick="closeModal(3)">Cancel</button>
+        </div>
+    </div>
+
+    <div class="face-modal" id="modal_face_4">
+        <div class="modal-content-box">
+            <div class="modal-hdr">Select Subtitle Info</div>
+            <input type="text" id="search_face_4" class="ddp-search-bar" placeholder="Search subtitles..." oninput="filterModalItems(4)">
+            <div class="modal-item-list" id="list_face_4"></div>
+            <div class="modal-add-form">
+                <input type="text" id="add_input_4" class="modal-input" placeholder="Create Subtitle...">
+                <button class="modal-add-btn" onclick="addNewItemToModal(4)">ADD</button>
+            </div>
+            <button class="modal-close-btn" onclick="closeModal(4)">Close</button>
+        </div>
+    </div>
+
+
+    <script>
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbyPzKMbQAvLBn0SZABFK13hO1YSyYLGtBS2j4tFKWaXiUaKF60HFmnggz5ZSZ81GOTq/exec';
+        let stream_obj = null; let is_back = false; let selected_desig = "NOT SELECTED";
+        
+        let default_h_list = ["F&B HOD", "F&B MANAGER", "EXECUTIVE CHEF", "ASST MANAGER F&B", "F&B STORE MANAGER", "COORDINATOR F&B", "SECTION MANAGER", "ASST SECTION MGR", "EXECUTIVE F&B", "SUPERVISOR TL", "SUPERVISOR", "STEWARD", "KITCHEN ASSISTANT"];
+        let h_list = JSON.parse(localStorage.getItem('hercules_h_list')) || default_h_list;
+        let local_staff_data = JSON.parse(localStorage.getItem('staff_records')) || [];
+        let global_date_valid = false;
+        let temporary_supervisors = [];
+
+        // Dynamic Headings Core Array Initialization
+        let default_headings = ["STEWARD DUTY SCHEDULE", "SUPERVISOR DUTY SCHEDULE", "F&B OPERATIONAL CHART", "EXECUTIVE STAFF SCHEDULE"];
+        let headings_data = JSON.parse(localStorage.getItem('ddp_custom_headings')) || default_headings;
+
+        let default_sections = ["DOCTORS DINING", "ICU DEPT KITCHEN", "MAIN CAFETERIA", "VIP LOUNGE", "WARD ROOMS 101-120", "WARD ROOMS 121-200", "EMERGENCY DIET CARE", "STAFF REFECTORY", "PEDIATRIC DIET", "SURGICAL ICU LOUNGE", "OPD COUNTER FOODS", "SPECIAL BANQUETS", "EXECUTIVE SUITES", "GERIATRIC DIET AREA", "DELIVERY WARD PANTRY", "ONCOLOGY LOUNGE", "CCU PANTRY UNIT", "DIALYSIS DAY CARE", "PHYSIO REFRESHMENTS", "CENTRAL DISH MANAGEMENT"];
+        let face_data_0 = JSON.parse(localStorage.getItem('ddp_face_0_data')) || default_sections;
+        let face_data_2 = JSON.parse(localStorage.getItem('ddp_face_2_data')) || ["PATIENT DIET CARE", "JUICE COUNTER DUTY", "CLEANING MANAGEMENT", "STOCK INVENTORY CHECK", "FOOD PACKING DISPATCH", "TRAY SETTING WORK"];
+        let face_data_4 = JSON.parse(localStorage.getItem('ddp_face_4_data')) || ["URGENT DELIVERY SHIFT", "ROUTINE PATROL AREA", "STANDBY RESERVE TEAM", "A-SHIFT STANDBY"];
+
+        let current_selections = { 0: "", 1: "", 2: "", 3: "", 4: "" };
+        let currentActiveFaceIndex = 0; 
+        let section_mapped_entries = []; 
+        let currentGeneratedWhatsAppText = "";
+
+        let local_ddp_history = JSON.parse(localStorage.getItem('ddp_duty_history')) || [];
+
+        const menus = [["01","SMD","Staff Master Directory"],["02","DDP","Duty Dispatch Portal"],["03","M-ROS","Monthly Roster Planner"],["04","RTA","Real-Time Attendance"],["05","ACC","Authority Command Center"],["06","OST","Out-Of-Station Tracker"],["07","SWG","Smart Welfare Greetings"],["08","HYG-C","Hygiene Commander"],["09","S-HWA","Staff Wellness Audit"],["10","U-CLO","Utility Closet"],["11","I-RAD","Incident Radar"],["12","H-COM","Hercules Commander"]];
+        const list = document.getElementById('menu_list');
+        menus.forEach(m => {
+            list.innerHTML += `<div class="menu-card" onclick="${m[0]==='01'?'openStaffForm()':m[0]==='02'?'openDDP()':''}">
+                <span class="idx">${m[0]}</span>
+                <div><div style="font-weight:900;">${m[1]}</div><div style="color:var(--gold); font-size:9px;">${m[2]}</div></div>
+            </div>`;
+        });
+
+        function showDoorsOnly() { document.getElementById('splash-screen').style.opacity = '0'; setTimeout(() => { document.getElementById('splash-screen').style.display = 'none'; document.getElementById('doorUI').style.visibility = 'visible'; }, 200); }
+        function openDoor() { document.getElementById('mainDashboard').style.visibility = 'visible'; document.getElementById('doorUI').classList.add('door-open'); setTimeout(()=> { document.getElementById('doorUI').style.display='none'; }, 600); }
+        function openStaffForm() { document.getElementById('staff_entry_page').style.display = 'flex'; rot(0); startCam(); document.getElementById('report_search_bar_area').style.display = 'block'; }
+        function closeStaffForm() { document.getElementById('staff_entry_page').style.display = 'none'; if(stream_obj) stream_obj.getTracks().forEach(t => t.stop()); }
+        
+        function loadReport() {
+            const container = document.getElementById('report_container'); container.innerHTML = "";
+            document.getElementById('count_txt').innerText = "Total Staff: " + local_staff_data.length;
+            if(document.getElementById('staffReportSearch')) document.getElementById('staffReportSearch').value = "";
+
+            if(local_staff_data.length === 0) { container.innerHTML = "<div style='text-align:center; padding-top:50px; color:#555;'>No Records Found</div>"; } 
+            else {
+                local_staff_data.forEach((s, index) => {
+                    container.innerHTML += `<div class="staff-card-prem"><i class="fa fa-trash-can del-icon" onclick="deleteStaff(${index})"></i><img src="${s.img || 'https://via.placeholder.com/100'}"><div class="staff-details"><b>${s.name}</b><div class="tag">${s.id} | ${s.desig}</div><div class="phone"><a href="tel:${s.phone}">📞 ${s.phone}</a></div><div style="font-size:10px; color:#aaa;">${s.addr}</div></div></div>`;
+                });
+            }
+            document.getElementById('report_page').style.display = 'flex';
+        }
+        function closeReport() { document.getElementById('report_page').style.display = 'none'; }
+        function deleteStaff(idx) { if(confirm("System Alert: Are you sure you want to remove this staff record?")) { local_staff_data.splice(idx, 1); localStorage.setItem('staff_records', JSON.stringify(local_staff_data)); loadReport(); } }
+        
+        function filterStaffReport() {
+            let filter = document.getElementById('staffReportSearch').value.toUpperCase();
+            let cards = document.getElementById('report_container').getElementsByClassName('staff-card-prem');
+            for (let i = 0; i < cards.length; i++) {
+                let nameElement = cards[i].getElementsByTagName('b')[0];
+                if (nameElement) {
+                    cards[i].style.display = (nameElement.textContent || nameElement.innerText).toUpperCase().indexOf(filter) > -1 ? "" : "none";
+                }
+            }
+        }
+
+        function renderHList() { 
+            const container = document.getElementById('b_container'); container.innerHTML = ""; 
+            h_list.forEach((role, i) => { 
+                container.innerHTML += `<div class="b-item-wrapper"><div class="b-item" onclick="setDesig('${role}')"><i class="fa-solid fa-circle"></i> ${role}</div><button class="b-del-btn" onclick="delH(${i})"><i class="fa-regular fa-trash-can"></i></button></div>`; 
+            }); 
+            localStorage.setItem('hercules_h_list', JSON.stringify(h_list)); 
+        }
+        function openDesig() { document.getElementById('b_overlay').style.display = 'flex'; renderHList(); }
+        function closeDesig() { document.getElementById('b_overlay').style.display = 'none'; }
+        function setDesig(r) { selected_desig = r; document.getElementById('desig_display').innerText = r; closeDesig(); setTimeout(() => { rot(0); }, 300); }
+        function addH() { const nr = prompt("New Designation Title:"); if(nr) { h_list.push(nr.toUpperCase()); renderHList(); } }
+        function delH(i) { if(confirm("Remove this designation?")) { h_list.splice(i, 1); renderHList(); } }
+        async function startCam() { try { if(stream_obj) stream_obj.getTracks().forEach(t => t.stop()); const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: is_back ? "environment" : "user" } }); stream_obj = s; document.getElementById('v_feed').srcObject = s; } catch (e) {} }
+        function switchCam() { is_back = !is_back; startCam(); }
+        function cap() { const v = document.getElementById('v_feed'), p = document.getElementById('img_prev'), btn = document.getElementById('cap_trigger'); if (btn.innerText === "CAPTURE") { const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); p.src = c.toDataURL('image/jpeg', 0.4); p.style.display = 'block'; v.style.display = 'none'; btn.innerText = "RETAKE"; } else { p.style.display = 'none'; v.style.display = 'block'; btn.innerText = "CAPTURE"; } }
+        function up(e) { const f = e.target.files[0]; if (f) { const r = new FileReader(); r.onload = (ev) => { const p = document.getElementById('img_prev'); p.src = ev.target.result; p.style.display = 'block'; document.getElementById('v_feed').style.display = 'none'; document.getElementById('cap_trigger').innerText = "RETAKE"; }; r.readAsDataURL(f); } }
+        
+        function rot(d) { document.getElementById('p_element').style.transform = `rotateY(${-d}deg)`; }
+        function genID() { const n = document.getElementById('n_in').value; if(n.length >= 3) document.getElementById('i_in').value = "LIS-"+n.slice(0,3).toUpperCase()+"-"+Math.floor(1000+Math.random()*9000); }
+        
+        async function saveData() { 
+            const name = document.getElementById('n_in').value, phone = document.getElementById('p_in').value, addr = document.getElementById('addr_in').value; 
+            if(!name || !phone || selected_desig === "NOT SELECTED") { alert("Attention: Please complete all required fields to proceed."); return; } 
+            if(local_staff_data.some(s => s.name.toUpperCase() === name.toUpperCase() && s.phone === phone)) { alert("Access Denied: This staff profile already exists."); return; } 
+            const data = { name, id: document.getElementById('i_in').value, phone, addr, lang: document.querySelector('input[name="lang"]:checked').value, desig: selected_desig, img: document.getElementById('img_prev').src }; 
+            local_staff_data.push(data); localStorage.setItem('staff_records', JSON.stringify(local_staff_data)); 
+            fetch(scriptURL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(data) }); 
+            
+            document.getElementById('n_in').value = ""; document.getElementById('i_in').value = ""; document.getElementById('p_in').value = ""; document.getElementById('addr_in').value = "";
+            selected_desig = "NOT SELECTED"; document.getElementById('desig_display').innerText = "SELECT DESIGNATION";
+            document.getElementById('img_prev').style.display = 'none'; document.getElementById('v_feed').style.display = 'block'; document.getElementById('cap_trigger').innerText = "CAPTURE";
+            loadReport(); 
+        }
+
+        function openDDP() {
+            document.getElementById('ddp_page').style.display = 'flex';
+            showControlBox(); showSuperBox();
+            let today = new Date();
+            document.getElementById('date_dd').value = String(today.getDate()).padStart(2, '0');
+            document.getElementById('date_mm').value = String(today.getMonth() + 1).padStart(2, '0');
+            document.getElementById('date_yyyy').value = today.getFullYear();
+            calculateManualDate(); renderSupervisorLists(); 
+            
+            currentActiveFaceIndex = 0;
+            updatePillarRotationUI();
+            updatePillarFaceDisplays();
+            
+            section_mapped_entries = []; updateMappingPreviewUI();
+        }
+        function closeDDP() { document.getElementById('ddp_page').style.display = 'none'; }
+
+        // Modal Heading Manager UI logic
+        function openHeadingManagerModal() {
+            document.getElementById('modal_heading_manager').style.display = 'flex';
+            populateHeadingOptionsList();
+        }
+        function closeHeadingManagerModal() {
+            document.getElementById('modal_heading_manager').style.display = 'none';
+        }
+        function populateHeadingOptionsList() {
+            let container = document.getElementById('heading_options_list');
+            container.innerHTML = "";
+            headings_data.forEach((hdr, idx) => {
+                let activeClass = (document.getElementById('ddp_custom_title').value === hdr) ? 'selected-active' : '';
+                container.innerHTML += `
+                    <div class="modal-row-item ${activeClass}">
+                        <span class="modal-row-text" onclick="selectHeadingTitle('${hdr}')">${hdr}</span>
+                        <span class="modal-row-del" onclick="deleteCustomHeadingTitle(${idx}, '${hdr}')"><i class="fa-regular fa-trash-can"></i></span>
+                    </div>
+                `;
+            });
+        }
+        function selectHeadingTitle(chosenHdr) {
+            document.getElementById('ddp_custom_title').value = chosenHdr;
+            closeHeadingManagerModal();
+        }
+        function addNewCustomHeadingTitle() {
+            let val = document.getElementById('add_heading_input').value.trim().toUpperCase();
+            if(!val) return;
+            if(headings_data.includes(val)) { alert("Heading Already Exists!"); return; }
+            headings_data.push(val);
+            localStorage.setItem('ddp_custom_headings', JSON.stringify(headings_data));
+            document.getElementById('add_heading_input').value = "";
+            populateHeadingOptionsList();
+        }
+        function deleteCustomHeadingTitle(index, targetVal) {
+            if(!confirm("Remove this heading option permanently?")) return;
+            headings_data.splice(index, 1);
+            localStorage.setItem('ddp_custom_headings', JSON.stringify(headings_data));
+            if(document.getElementById('ddp_custom_title').value === targetVal) {
+                document.getElementById('ddp_custom_title').value = headings_data[0] || "STEWARD DUTY SCHEDULE";
+            }
+            populateHeadingOptionsList();
+        }
+
+        function calculateManualDate() {
+            let dd = document.getElementById('date_dd').value, mm = document.getElementById('date_mm').value, yyyy = document.getElementById('date_yyyy').value;
+            let display = document.getElementById('ddp_day_display');
+            if(dd && mm && yyyy && dd.length === 2 && mm.length === 2 && yyyy.length === 4) {
+                let inputDate = new Date(`${yyyy}-${mm}-${dd}`);
+                if(!isNaN(inputDate.getTime())) {
+                    let today = new Date(); today.setHours(0,0,0,0); inputDate.setHours(0,0,0,0);
+                    if(inputDate < today) { display.innerHTML = `<span style="color:#ff4d4d; font-weight:bold;">INVALID / PAST DATE!</span>`; global_date_valid = false; return; }
+                    let days = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+                    let months = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+                    display.innerHTML = `${months[inputDate.getMonth()]} | <span style="color:#00ffcc;">${days[inputDate.getDay()]}</span>`;
+                    global_date_valid = true;
+                } else { display.innerHTML = `<span style="color:#ff4d4d;">INVALID DATE</span>`; global_date_valid = false; }
+            } else { display.innerText = "ENTERING DATE..."; global_date_valid = false; }
+        }
+
+        function updateShiftIcon() {
+            let type = document.getElementById('shift_select').value, customBox = document.getElementById('custom_duty_text'), statusDisplay = document.getElementById('shift_status_display');
+            if(type === 'NIGHT') { customBox.style.display = 'none'; statusDisplay.innerHTML = `<i class="fa-solid fa-moon" style="color:#ffcc00;"></i> NIGHT DUTY`; } 
+            else if(type === 'DAY') { customBox.style.display = 'none'; statusDisplay.innerHTML = `<i class="fa-solid fa-sun" style="color:#ff6600;"></i> DAY DUTY`; } 
+            else if(type === 'CUSTOM') { customBox.style.display = 'block'; statusDisplay.innerHTML = `<i class="fa-solid fa-user-clock" style="color:#00ccff;"></i> ${customBox.value.toUpperCase() || "CUSTOM DUTY"}`; }
+        }
+
+        function saveAndHideControlBox() {
+            if(!global_date_valid) { alert("Error: Cannot save. Please provide a valid upcoming Date."); return; }
+            let type = document.getElementById('shift_select').value, shiftHTML = "";
+            if(type === 'NIGHT') shiftHTML = `<i class="fa-solid fa-moon" style="color:#ffcc00;"></i> NIGHT`;
+            else if(type === 'DAY') shiftHTML = `<i class="fa-solid fa-sun" style="color:#ff6600;"></i> DAY`;
+            else shiftHTML = `<i class="fa-solid fa-user-clock" style="color:#00ccff;"></i> ${document.getElementById('custom_duty_text').value.toUpperCase() || 'CUSTOM'}`;
+            document.getElementById('sum_title').innerText = document.getElementById('ddp_custom_title').value.toUpperCase();
+            document.getElementById('sum_date_details').innerText = `${document.getElementById('date_dd').value}/${document.getElementById('date_mm').value}/${document.getElementById('date_yyyy').value} | ${document.getElementById('ddp_day_display').innerText}`;
+            document.getElementById('sum_shift_badge').innerHTML = shiftHTML;
+            document.getElementById('ddp_input_box').style.display = 'none'; document.getElementById('ddp_live_summary').style.display = 'flex';
+        }
+        function showControlBox() { document.getElementById('ddp_input_box').style.display = 'flex'; document.getElementById('ddp_live_summary').style.display = 'none'; }
+
+        let fontIndex = 0; const fonts = ['Segoe UI', 'Arial', 'Georgia', 'Courier New', 'Impact'];
+        function changeDDPStyle(type) {
+            let titleInput = document.getElementById('ddp_custom_title');
+            if(type === 'B') titleInput.style.fontWeight = titleInput.style.fontWeight === 'bold' ? 'normal' : 'bold';
+            else if(type === 'I') titleInput.style.fontStyle = titleInput.style.fontStyle === 'italic' ? 'normal' : 'italic';
+            else if(type === 'S_MANUAL') { let sz = document.getElementById('font_size_num').value; if(sz >= 1 && sz <= 100) titleInput.style.fontSize = sz + 'px'; } 
+            else if(type === 'F') { fontIndex = (fontIndex + 1) % fonts.length; titleInput.style.fontFamily = fonts[fontIndex]; }
+        }
+
+        let superFontIndex = 0;
+        function changeSuperStyle(type) {
+            let superTitle = document.getElementById('super_box_title');
+            if(type === 'B') superTitle.style.fontWeight = superTitle.style.fontWeight === 'bold' ? 'normal' : 'bold';
+            else if(type === 'I') superTitle.style.fontStyle = superTitle.style.fontStyle === 'italic' ? 'normal' : 'italic';
+            else if(type === 'S_MANUAL') { let sz = document.getElementById('super_font_size').value; if(sz >= 1 && sz <= 100) superTitle.style.fontSize = sz + 'px'; } 
+            else if(type === 'F') { superFontIndex = (superFontIndex + 1) % fonts.length; superTitle.style.fontFamily = fonts[superFontIndex]; }
+        }
+
+        function addSupervisorToList() {
+            let name = document.getElementById('super_name_input').value.trim().toUpperCase(), time = document.getElementById('super_time_input').value.trim().toUpperCase();
+            if(!name || !time) { alert("Attention: Please enter Supervisor Name and Duty Time."); return; }
+            temporary_supervisors.push({ icon: (document.getElementById('super_gender').value === 'MALE') ? '👨‍💼' : '👩‍💼', name, time });
+            document.getElementById('super_name_input').value = ""; document.getElementById('super_time_input').value = "";
+            renderSupervisorLists();
+        }
+        function deleteSupervisor(index) { temporary_supervisors.splice(index, 1); renderSupervisorLists(); }
+
+        function renderSupervisorLists() {
+            let internalList = document.getElementById('super_internal_list'), summaryList = document.getElementById('super_summary_list');
+            internalList.innerHTML = ""; summaryList.innerHTML = "";
+            if(temporary_supervisors.length === 0) {
+                internalList.innerHTML = `<div style="color:#777; text-align:center; font-size:12px; padding:5px;">No Supervisors Added Yet</div>`;
+                summaryList.innerHTML = `<div style="color:#ccc; font-size:12px; padding-left:5px;">No Active Supervisors</div>`;
+                return;
+            }
+            temporary_supervisors.forEach((sup, idx) => {
+                internalList.innerHTML += `<div class="super-item"><span>${sup.icon} <b>${sup.name}</b> (${sup.time})</span><button class="super-del-btn" onclick="deleteSupervisor(${idx})"><i class="fa-solid fa-trash-can"></i></button></div>`;
+                summaryList.innerHTML += `<div style="font-size:13px; color:#fff; font-weight:bold; padding-left:5px; margin-top:2px;">${sup.icon} ${sup.name} <span style="color:var(--teal); font-size:11px;">— [ ${sup.time} ]</span></div>`;
+            });
+        }
+        function saveAndHideSuperBox() { document.getElementById('sum_super_title').innerText = document.getElementById('super_box_title').value.toUpperCase(); document.getElementById('super_input_box').style.display = 'none'; document.getElementById('super_live_summary').style.display = 'flex'; }
+        function showSuperBox() { document.getElementById('super_input_box').style.display = 'flex'; document.getElementById('super_live_summary').style.display = 'none'; }
+
+        function resetPillarState() {
+            let savedSection = current_selections[0];
+            current_selections = { 0: savedSection, 1: "", 2: "", 3: "", 4: "" };
+            updatePillarFaceDisplays();
+        }
+
+        function updatePillarFaceDisplays() {
+            document.getElementById('disp_f1').innerText = current_selections[0] || "SELECT SECTION";
+            document.getElementById('disp_f2').innerText = current_selections[1] ? current_selections[1].split(' ')[0] : "SELECT NAME";
+            document.getElementById('disp_f3').innerText = current_selections[2] || "SELECT DUTY";
+            document.getElementById('disp_f4').innerText = current_selections[3] || "SELECT TIME";
+            document.getElementById('disp_f5').innerText = current_selections[4] || "SELECT SUBTITLE";
+        }
+
+        function rotatePillarManual(direction) {
+            currentActiveFaceIndex = currentActiveFaceIndex + direction;
+            if (currentActiveFaceIndex > 4) currentActiveFaceIndex = 0;
+            if (currentActiveFaceIndex < 0) currentActiveFaceIndex = 4;
+            updatePillarRotationUI();
+        }
+
+        function updatePillarRotationUI() {
+            let angle = -currentActiveFaceIndex * 72;
+            document.getElementById('ddp_5f_pillar').style.transform = `rotateY(${angle}deg)`;
+        }
+
+        function openFaceModal(faceIndex) { 
+            if(document.getElementById(`search_face_${faceIndex}`)) document.getElementById(`search_face_${faceIndex}`).value = ""; 
+            document.getElementById(`modal_face_${faceIndex}`).style.display = "flex"; 
+            populateModalItems(faceIndex); 
+        }
+        
+        function closeModal(faceIndex) { document.getElementById(`modal_face_${faceIndex}`).style.display = "none"; }
+
+        function populateModalItems(faceIndex) {
+            let listDiv = document.getElementById(`list_face_${faceIndex}`); if(!listDiv) return;
+            listDiv.innerHTML = "";
+            let query = document.getElementById(`search_face_${faceIndex}`) ? document.getElementById(`search_face_${faceIndex}`).value.toUpperCase() : "";
+            let sourceArray = [];
+
+            if(faceIndex === 0) sourceArray = face_data_0;
+            else if(faceIndex === 1) sourceArray = local_staff_data.map(s => `${s.name} [${s.desig}]`);
+            else if(faceIndex === 2) sourceArray = face_data_2;
+            else if(faceIndex === 4) sourceArray = face_data_4;
+
+            let filtered = sourceArray.filter(item => item.toUpperCase().includes(query));
+            if(filtered.length === 0) { listDiv.innerHTML = `<div style="color:#555; text-align:center; font-size:13px; padding-top:15px;">No Records Available</div>`; return; }
+
+            filtered.forEach(item => {
+                let actualIndex = sourceArray.indexOf(item);
+                let row = document.createElement('div');
+                row.className = "modal-row-item";
+                if(current_selections[faceIndex] === item) row.classList.add('selected-active');
+                
+                let textSpan = document.createElement('span'); textSpan.className = "modal-row-text"; textSpan.innerText = item;
+                textSpan.onclick = function() { selectValueFromModal(faceIndex, item); };
+                row.appendChild(textSpan);
+
+                if(faceIndex !== 1) {
+                    let delSpan = document.createElement('span'); delSpan.className = "modal-row-del"; delSpan.innerHTML = `<i class="fa-regular fa-trash-can"></i>`;
+                    delSpan.onclick = function(e) { e.stopPropagation(); deleteItemFromModal(faceIndex, actualIndex, item); };
+                    row.appendChild(delSpan);
+                }
+                listDiv.appendChild(row);
+            });
+        }
+
+        function filterModalItems(faceIndex) { populateModalItems(faceIndex); }
+
+        function addNewItemToModal(faceIndex) {
+            let inputEl = document.getElementById(`add_input_${faceIndex}`); if(!inputEl) return;
+            let val = inputEl.value.trim().toUpperCase(); if(!val) return;
+            if(faceIndex === 0) { face_data_0.push(val); localStorage.setItem('ddp_face_0_data', JSON.stringify(face_data_0)); }
+            else if(faceIndex === 2) { face_data_2.push(val); localStorage.setItem('ddp_face_2_data', JSON.stringify(face_data_2)); }
+            else if(faceIndex === 4) { face_data_4.push(val); localStorage.setItem('ddp_face_4_data', JSON.stringify(face_data_4)); }
+            inputEl.value = ""; populateModalItems(faceIndex);
+        }
+
+        function deleteItemFromModal(faceIndex, targetIndex, itemValue) {
+            if(!confirm("Are you sure you want to delete this option permanently?")) return;
+            if(faceIndex === 0) { face_data_0.splice(targetIndex, 1); localStorage.setItem('ddp_face_0_data', JSON.stringify(face_data_0)); }
+            else if(faceIndex === 2) { face_data_2.splice(targetIndex, 1); localStorage.setItem('ddp_face_2_data', JSON.stringify(face_data_2)); }
+            else if(faceIndex === 4) { face_data_4.splice(targetIndex, 1); localStorage.setItem('ddp_face_4_data', JSON.stringify(face_data_4)); }
+            if(current_selections[faceIndex] === itemValue) current_selections[faceIndex] = "";
+            populateModalItems(faceIndex); updatePillarFaceDisplays();
+        }
+
+        function selectValueFromModal(faceIndex, chosenValue) {
+            current_selections[faceIndex] = chosenValue; 
+            updatePillarFaceDisplays(); 
+            closeModal(faceIndex);
+            
+            if(faceIndex === 0) {
+                document.getElementById('mapping_preview_area').style.display = 'block';
+                document.getElementById('preview_section_title').innerText = "SECTION: " + chosenValue;
+                updateMappingPreviewUI();
+            }
+        }
+
+        let activeFromAMPM = "AM", activeToAMPM = "PM";
+        function toggleAMPM(type) {
+            if(type === 'from') { activeFromAMPM = activeFromAMPM === 'AM' ? 'PM' : 'AM'; document.getElementById('btn_from_ampm').innerText = activeFromAMPM; document.getElementById('btn_from_ampm').classList.toggle('active'); } 
+            else { activeToAMPM = activeToAMPM === 'AM' ? 'PM' : 'AM'; document.getElementById('btn_to_ampm').innerText = activeToAMPM; document.getElementById('btn_to_ampm').classList.toggle('active'); }
+        }
+
+        function saveSelectedTime() {
+            let fh = document.getElementById('t_from_h').value.padStart(2, '0'), fm = document.getElementById('t_from_m').value.padStart(2, '0'), th = document.getElementById('t_to_h').value.padStart(2, '0'), tm = document.getElementById('t_to_m').value.padStart(2, '0'), brk = document.getElementById('t_break').value.trim();
+            let timeStr = `${fh}:${fm} ${activeFromAMPM} - ${th}:${tm} ${activeToAMPM}`; if(brk) timeStr += ` (${brk})`;
+            current_selections[3] = timeStr; updatePillarFaceDisplays(); closeModal(3);
+        }
+
+        function addCurrentMappingRow() {
+            if(!current_selections[0]) { alert("Error: Please select a 'Section Duty' first."); return; }
+            if(!current_selections[1] || !current_selections[2] || !current_selections[3] || !current_selections[4]) {
+                alert("Error: Please specify Staff, Duty, Time, and Subtitle before mapping.");
+                return;
+            }
+            
+            section_mapped_entries.push({
+                section: current_selections[0],
+                staff: current_selections[1],
+                duty: current_selections[2],
+                time: current_selections[3],
+                subtitle: current_selections[4]
+            });
+
+            updateMappingPreviewUI();
+            resetPillarState(); 
+        }
+
+        function removeMappedRow(idx) {
+            section_mapped_entries.splice(idx, 1);
+            updateMappingPreviewUI();
+        }
+
+        function updateMappingPreviewUI() {
+            let area = document.getElementById('mapping_preview_area');
+            let listContainer = document.getElementById('mapping_rows_list');
+            listContainer.innerHTML = "";
+
+            let currentSection = current_selections[0];
+            let activeEntries = section_mapped_entries.filter(e => e.section === currentSection);
+
+            if(activeEntries.length === 0) {
+                listContainer.innerHTML = `<div style="color:#666; font-size:11px; font-style:italic; text-align:center;">No staff mapped to this section yet.</div>`;
+                return;
+            }
+
+            section_mapped_entries.forEach((entry, idx) => {
+                if(entry.section === currentSection) {
+                    listContainer.innerHTML += `<div class="mapped-row">
+                        <div>
+                            <strong>${entry.staff.split(' ')[0]}</strong> - ${entry.duty}<br>
+                            <small style="color:var(--teal); font-size:10px;">🕒 ${entry.time} | [${entry.subtitle}]</small>
+                        </div>
+                        <i class="fa-solid fa-square-minus" style="color:#ff4d4d; font-size:16px; cursor:pointer;" onclick="removeMappedRow(${idx})"></i>
+                    </div>`;
+                }
+            });
+        }
+
+        function submitPillarLog() {
+            if(section_mapped_entries.length === 0) {
+                alert("Validation Failure: Please map at least one Staff and Duty to a section before generating the Duty List.");
+                return;
+            }
+
+            let currentTitle = document.getElementById('ddp_custom_title').value.toUpperCase();
+            let currentDate = `${document.getElementById('date_dd').value}/${document.getElementById('date_mm').value}/${document.getElementById('date_yyyy').value}`;
+            let currentDayInfo = document.getElementById('ddp_day_display').innerText;
+            
+            let shiftType = document.getElementById('shift_select').value;
+            let shiftDisplay = "";
+            let cardThemeClass = "";
+            let headerTextColor = "";
+            let bodyTextColor = "";
+            let subBadgeColor = "";
+
+            if(shiftType === 'NIGHT') {
+                shiftDisplay = "NIGHT DUTY";
+                cardThemeClass = "night-theme-card";
+                headerTextColor = "#ffffff"; // Pure White
+                bodyTextColor = "#fcf6ba";   // Light Gold
+                subBadgeColor = "var(--teal)";
+            } else if(shiftType === 'DAY') {
+                shiftDisplay = "DAY DUTY";
+                cardThemeClass = "day-theme-card";
+                headerTextColor = "#ffcc00"; // Bright Yellow
+                bodyTextColor = "#ffffff";   // White
+                subBadgeColor = "#ffcc00";
+            } else {
+                shiftDisplay = document.getElementById('custom_duty_text').value.toUpperCase() || "CUSTOM DUTY";
+                cardThemeClass = "day-theme-card";
+                headerTextColor = "#ffcc00";
+                bodyTextColor = "#ffffff";
+                subBadgeColor = "#ffcc00";
+            }
+
+            let waText = `*[ ${currentTitle} ]*\n`;
+            waText += `📅 *DATE:* ${currentDate} (${currentDayInfo})\n`;
+            waText += `⏰ *SHIFT:* ${shiftDisplay}\n`;
+            waText += `=========================\n\n`;
+            
+            waText += `*⭐ SUPERVISOR DUTY:*\n`;
+            if(temporary_supervisors.length > 0) {
+                temporary_supervisors.forEach(sup => {
+                    waText += `${sup.icon} *${sup.name}* [ ${sup.time} ]\n`;
+                });
+            } else {
+                waText += `❌ No Supervisor Assigned\n`;
+            }
+            waText += `\n=========================\n\n`;
+            waText += `*📋 SECTION WISE DISPATCH:*\n\n`;
+
+            // --- PREMIUM THEMED CARD DESIGN UI ---
+            let dutyListHTML = `
+                <div id="premiumImageCaptureTarget" class="premium-image-output-card ${cardThemeClass}">
+                    
+                    <div style="text-align: center; border-bottom: 3px double ${headerTextColor}; padding-bottom: 10px; margin-bottom: 15px;">
+                        <h3 style="color: ${headerTextColor}; margin: 0; font-size: 22px; letter-spacing: 2px; text-transform: uppercase;">${currentTitle}</h3>
+                        <div style="font-size: 14px; color: #fff; font-weight: bold; margin-top: 5px;">DATE: ${currentDate} (${currentDayInfo})</div>
+                        <div style="font-size: 13px; color: ${headerTextColor}; font-weight: bold; letter-spacing: 1px; margin-top: 3px;"><i class="fa-solid fa-clock"></i> ${shiftDisplay}</div>
+                    </div>
+
+                    <div style="background: rgba(0, 0, 0, 0.6); border: 1.5px solid ${headerTextColor}; border-left: 6px solid ${headerTextColor}; border-radius: 8px; padding: 12px; margin-bottom: 15px;">
+                        <div style="font-size: 11px; color: ${headerTextColor}; font-weight: bold; letter-spacing: 1px; text-transform: uppercase;">ACTIVE SUPERVISOR(S)</div>
+                        <div style="margin-top: 5px; font-size: 14px; font-weight: bold; color: ${bodyTextColor};">
+                            ${temporary_supervisors.length > 0 ? 
+                                temporary_supervisors.map(sup => `<div>${sup.icon} ${sup.name} <span style="color:${subBadgeColor}; font-size:11px;">[ ${sup.time} ]</span></div>`).join('') 
+                                : `<span style="color:#aaa;">No Supervisor Assigned</span>`
+                            }
+                        </div>
+                    </div>
+
+                    <div style="font-size: 12px; color: ${headerTextColor}; font-weight: bold; margin-bottom: 8px; letter-spacing: 0.5px; text-transform: uppercase;">SECTION WISE STAFF DISPATCH</div>
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+            `;
+
+            let groupedSections = {};
+            section_mapped_entries.forEach(entry => {
+                if (!groupedSections[entry.section]) {
+                    groupedSections[entry.section] = [];
+                }
+                groupedSections[entry.section].push(entry);
+            });
+
+            for (let sectionName in groupedSections) {
+                waText += `🏢 *${sectionName}*\n`;
+                waText += `-------------------------\n`;
+
+                dutyListHTML += `
+                    <div style="background: rgba(0,0,0,0.65); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; padding: 10px;">
+                        <div style="color: ${headerTextColor}; font-weight: bold; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 3px; margin-bottom: 6px; text-transform: uppercase;"><i class="fa-solid fa-layer-group"></i> ${sectionName}</div>
+                `;
+                
+                groupedSections[sectionName].forEach(staffEntry => {
+                    let compactStaffName = staffEntry.staff.split(' ')[0];
+                    waText += `• *${compactStaffName}* → ${staffEntry.duty}\n  🕒 ${staffEntry.time} | [${staffEntry.subtitle}]\n`;
+
+                    dutyListHTML += `
+                        <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.5); padding: 6px 10px; border-radius: 4px; margin-bottom: 4px; font-size: 13px; border-left: 3px solid ${headerTextColor};">
+                            <div>
+                                <span style="font-weight: bold; color: ${bodyTextColor};">${compactStaffName}</span> 
+                                <span style="color: #ddd; font-size: 11px;">(${staffEntry.duty})</span>
+                            </div>
+                            <div style="font-size: 11px; color: ${subBadgeColor}; font-weight: bold; text-align: right;">
+                                <div>${staffEntry.time}</div>
+                                <div style="font-size: 9px; color: #ccc;">[${staffEntry.subtitle}]</div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                waText += `\n`;
+                dutyListHTML += `</div>`;
+            }
+
+            waText += `\n_Generated via Hercules DDP Engine_`;
+            currentGeneratedWhatsAppText = waText;
+
+            dutyListHTML += `
+                    </div>
+                    <div style="text-align: right; margin-top: 15px; font-size: 10px; color: #ccc; font-style: italic; letter-spacing: 0.5px;">Generated via Hercules DDP Engine</div>
+                </div>
+
+                <div style="max-width:450px; margin: 10px auto; padding:0 10px;">
+                    <button class="btn-p" style="width:100%; background:#25d366; color:#000; font-size:14px; font-weight:bold; height:45px; border-radius:8px; margin-bottom:10px;" onclick="convertCardToPremiumImageAndShare()">
+                        <i class="fa-brands fa-whatsapp"></i> SHARE CHART TO WHATSAPP
+                    </button>
+                    <button class="btn-p" style="width:100%; background:transparent; border:1px solid #777; color:#fff; font-size:12px; height:36px; border-radius:6px;" onclick="copyWhatsAppDutyText()">
+                        <i class="fa-regular fa-copy"></i> COPY TEXT VERSION ONLY
+                    </button>
+                    <div style="color: var(--gold); font-size: 12px; font-weight: bold; margin-top: 15px; text-transform: uppercase;"><i class="fa-brands fa-whatsapp" style="color:#25d366;"></i> WHATSAPP TEXT PREVIEW:</div>
+                    <div class="whatsapp-preview-box" id="wa_text_box">${waText}</div>
+                </div>
+            `;
+
+            const finalSavedObject = {
+                title: currentTitle,
+                date: currentDate,
+                dayInfo: currentDayInfo,
+                html: dutyListHTML,
+                whatsappText: waText
+            };
+            local_ddp_history.push(finalSavedObject);
+            localStorage.setItem('ddp_duty_history', JSON.stringify(local_ddp_history));
+
+            document.getElementById('report_search_bar_area').style.display = 'none';
+            document.getElementById('report_container').innerHTML = dutyListHTML;
+            document.getElementById('count_txt').innerText = "Status: WhatsApp Chart Ready";
+            document.getElementById('report_page').style.display = 'flex';
+
+            section_mapped_entries = [];
+            current_selections = { 0: "", 1: "", 2: "", 3: "", 4: "" };
+            updatePillarFaceDisplays();
+            document.getElementById('mapping_preview_area').style.display = 'none';
+        }
+
+        // HTML2Canvas Processing Engine implementation to build image card share anchor
+        function convertCardToPremiumImageAndShare() {
+            let target = document.getElementById('premiumImageCaptureTarget');
+            if(!target) return;
+            alert("Generating High-Resolution Premium Image Card... Please wait.");
+            
+            html2canvas(target, { useCORS: true, allowTaint: true, scale: 2 }).then(canvas => {
+                let imgData = canvas.toDataURL('image/png');
+                
+                // Copy textual meta reference description into clipboard before intent triggers
+                if(currentGeneratedWhatsAppText) {
+                    navigator.clipboard.writeText(currentGeneratedWhatsAppText).catch(e => {});
+                }
+
+                // Download/Share Fallback trigger loop mapping anchor
+                let downloadLink = document.createElement('a');
+                downloadLink.href = imgData;
+                downloadLink.download = `Duty_Chart_${document.getElementById('date_dd').value || 'DDP'}.png`;
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                document.body.removeChild(downloadLink);
+                
+                // Open WhatsApp system routing protocol
+                window.open("https://api.whatsapp.com", "_blank");
+            });
+        }
+
+        function copyWhatsAppDutyText() {
+            if(!currentGeneratedWhatsAppText) return;
+            navigator.clipboard.writeText(currentGeneratedWhatsAppText).then(() => {
+                alert("System Status: Duty chart text copied to clipboard successfully!");
+            }).catch(err => {
+                alert("Error: Failed to copy text automatically.");
+            });
+        }
+
+        function openDDPHistoryPage() {
+            const container = document.getElementById('history_list_container');
+            container.innerHTML = "";
+            document.getElementById('history_count_txt').innerText = "Total Logs: " + local_ddp_history.length;
+
+            if(local_ddp_history.length === 0) {
+                container.innerHTML = "<div style='text-align:center; padding-top:60px; color:#555;'>No Saved Duty Logs Found</div>";
+            } else {
+                for (let i = local_ddp_history.length - 1; i >= 0; i--) {
+                    let record = local_ddp_history[i];
+                    container.innerHTML += `
+                        <div class="history-card-wrapper">
+                            <i class="fa fa-trash-can history-del-btn" onclick="deleteHistoryRecord(${i})"></i>
+                            <div style="border-left: 4px solid var(--gold); padding-left:10px; margin-bottom:12px;">
+                                <b style="color:var(--gold); font-size:16px; text-transform:uppercase;">${record.title}</b>
+                                <div style="font-size:12px; color:#aaa; margin-top:2px;">Date: ${record.date} (${record.dayInfo})</div>
+                            </div>
+                            <div class="whatsapp-preview-box" style="max-height:130px; font-size:12px; margin-bottom:10px;">${record.whatsappText}</div>
+                            <button class="btn-p" style="width:100%; height:34px; font-size:11px; background:#25d366; color:#000;" onclick="copySpecificWhatsAppText(${i})">
+                                <i class="fa-regular fa-copy"></i> COPY FOR WHATSAPP
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+            document.getElementById('ddp_history_page').style.display = 'flex';
+        }
+
+        function closeDDPHistoryPage() {
+            document.getElementById('ddp_history_page').style.display = 'none';
+        }
+
+        function deleteHistoryRecord(index) {
+            if(confirm("System Alert: Are you sure you want to delete this saved duty chart log?")) {
+                local_ddp_history.splice(index, 1);
+                localStorage.setItem('ddp_duty_history', JSON.stringify(local_ddp_history));
+                openDDPHistoryPage();
+            }
+        }
+
+        function copySpecificWhatsAppText(index) {
+            let record = local_ddp_history[index];
+            if(!record || !record.whatsappText) return;
+            navigator.clipboard.writeText(record.whatsappText).then(() => {
+                alert("Success: Selected Duty Chart text copied!");
+            }).catch(err => {
+                alert("Error: Copy failed.");
+            });
+        }
+    </script>
+</body>
+</html>
